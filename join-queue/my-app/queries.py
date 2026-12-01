@@ -128,6 +128,28 @@ def lane_backlog():
     ).mappings().all()
 
 
+
+# FR-15: daily counts of queue departures, broken down by service lane.
+# Ticket records have created_at but not a dedicated left_at timestamp;
+# dates therefore represent when the ticket was joined, not when it left.
+DAILY_LEFT_BY_LANE = text("""
+    SELECT
+        (t.created_at AT TIME ZONE 'Asia/Manila')::date AS day,
+        s.name AS service,
+        COUNT(*) AS left_count
+    FROM tickets t
+    JOIN services s ON s.id = t.service_id
+    WHERE t.status = 'left'
+    GROUP BY 1, s.id, s.name
+    ORDER BY day DESC, s.name
+    LIMIT 100
+""")
+
+
+def daily_left_by_lane():
+    return db.session.execute(DAILY_LEFT_BY_LANE).mappings().all()
+
+
 def call_next(service_id):
     """Call the oldest waiting ticket without selecting a locked ticket."""
 
