@@ -292,38 +292,23 @@ def staff_reports():
         backlog=lane_backlog()
     )
 
+
 @app.post("/staff/call-next")
 def call_next():
+    from queries import call_next as call_next_ticket
+
     service_id = request.form.get("service_id", type=int)
+    ticket = call_next_ticket(service_id) if service_id else None
 
-    stmt = (
-        db.select(Ticket)
-        .filter_by(status="waiting")
-        .order_by(Ticket.created_at)
-        .limit(1)
-    )
-
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-
-    t = db.session.scalar(stmt)
-
-    if t is None:
-        flash("No waiting passengers in this queue.", "info")
-        return redirect(
-            url_for("staff_dashboard", service_id=service_id)
-        )
-
-    t.status = "called"
-    t.called_at = func.now()
-
-    db.session.commit()
-
-    flash(f"Ticket #{t.id} has been called.", "success")
+    if ticket is None:
+        flash("No one is waiting for that service.", "info")
+    else:
+        flash(f"Ticket #{ticket.id} called.", "info")
 
     return redirect(
         url_for("staff_dashboard", service_id=service_id)
     )
+
 
 
 STAFF_ACTIONS = {

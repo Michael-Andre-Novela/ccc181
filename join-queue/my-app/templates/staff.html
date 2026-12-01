@@ -20,6 +20,7 @@
 
         <!-- Staff Controls -->
         <div class="d-flex flex-wrap gap-2">
+
           <a href="{{ url_for('services_list') }}"
              class="btn btn-outline-light btn-lg fw-semibold">
             Manage Services
@@ -31,23 +32,25 @@
             Reports
           </a>
 
-          <form method="post"
-                action="{{ url_for('call_next') }}"
-                class="d-inline">
+          <!-- Call Next for the currently selected service -->
+          {% if selected %}
+            <form method="post"
+                  action="{{ url_for('call_next') }}"
+                  class="d-inline">
 
-            {% if selected %}
               <input type="hidden"
                      name="service_id"
                      value="{{ selected }}">
-            {% endif %}
 
-            <button type="submit"
-                    class="btn btn-warning btn-lg fw-bold px-4"
-                    aria-label="Call the next waiting passenger">
-              <i class="bi bi-megaphone-fill me-2"></i>
-              Call next
-            </button>
-          </form>
+              <button type="submit"
+                      class="btn btn-warning btn-lg fw-bold px-4"
+                      aria-label="Call next passenger in selected service">
+                <i class="bi bi-megaphone-fill me-2"></i>
+                Call next
+              </button>
+            </form>
+          {% endif %}
+
         </div>
 
       </div>
@@ -83,6 +86,50 @@
     </div>
   </div>
 
+  <!-- Call Next Buttons for All Services -->
+  {% if not selected %}
+    <div class="col-12">
+      <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-3">
+
+          <h2 class="h6 fw-bold mb-2">
+            <i class="bi bi-megaphone me-2"></i>
+            Call Next by Service Lane
+          </h2>
+
+          <p class="small text-muted mb-3">
+            Select which baggage-drop lane should call
+            its next waiting passenger.
+          </p>
+
+          <div class="d-flex flex-wrap gap-2">
+            {% for s in services %}
+              <form method="post"
+                    action="{{ url_for('call_next') }}">
+
+                <input type="hidden"
+                       name="service_id"
+                       value="{{ s.id }}">
+
+                <button type="submit"
+                        class="btn btn-warning fw-semibold"
+                        aria-label="Call next passenger for {{ s.name }}">
+                  <i class="bi bi-megaphone-fill me-2"></i>
+                  {{ s.name }}
+                </button>
+              </form>
+            {% else %}
+              <p class="text-muted mb-0">
+                No service lanes are configured.
+              </p>
+            {% endfor %}
+          </div>
+
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
   <!-- Mobile View -->
   <div class="col-12 d-md-none p-3">
     {% for t in queue %}
@@ -98,9 +145,13 @@
 
           <div class="text-end">
             {% if t.status == 'waiting' %}
-              <span class="badge text-bg-warning">Waiting</span>
+              <span class="badge text-bg-warning">
+                Waiting
+              </span>
             {% elif t.status == 'called' %}
-              <span class="badge text-bg-primary">Called</span>
+              <span class="badge text-bg-primary">
+                Called
+              </span>
             {% endif %}
 
             {% if t.waiting_long %}
@@ -115,33 +166,45 @@
         </div>
 
         <div class="row g-1 small text-muted mb-3">
+
           <div class="col-6">
             Flight:
-            <strong class="text-dark">{{ t.flight_number }}</strong>
+            <strong class="text-dark">
+              {{ t.flight_number }}
+            </strong>
           </div>
 
           <div class="col-6">
             PNR:
-            <strong class="text-dark">{{ t.pnr }}</strong>
+            <strong class="text-dark">
+              {{ t.pnr }}
+            </strong>
           </div>
 
           <div class="col-6">
             Bags:
-            <strong class="text-dark">{{ t.bag_count }}</strong>
+            <strong class="text-dark">
+              {{ t.bag_count }}
+            </strong>
           </div>
 
           <div class="col-12">
             Lane:
-            <strong class="text-dark">{{ t.service }}</strong>
+            <strong class="text-dark">
+              {{ t.service }}
+            </strong>
           </div>
 
           <div class="col-12">
             Joined:
-            <strong class="text-dark">{{ t.created_at|local }}</strong>
+            <strong class="text-dark">
+              {{ t.created_at|local }}
+            </strong>
           </div>
+
         </div>
 
-        <!-- Actions -->
+        <!-- Staff Actions -->
         <div class="d-flex gap-2">
 
           {% if t.status == 'waiting' %}
@@ -151,6 +214,7 @@
                                      action='call',
                                      service_id=selected) }}"
                   class="flex-fill">
+
               <button type="submit"
                       class="btn btn-outline-primary w-100 py-2 fw-semibold">
                 Call
@@ -164,6 +228,7 @@
                                    action='serve',
                                    service_id=selected) }}"
                 class="flex-fill">
+
             <button type="submit"
                     class="btn btn-success w-100 py-2 fw-semibold">
               Serve
@@ -176,6 +241,7 @@
                                    action='no-show',
                                    service_id=selected) }}"
                 class="flex-fill">
+
             <button type="submit"
                     class="btn btn-outline-danger w-100 py-2 fw-semibold">
               No-show
@@ -186,6 +252,7 @@
                 action="{{ url_for('delete_ticket', ticket_id=t.id) }}"
                 data-confirm="Delete ticket #{{ t.id }}? This cannot be undone."
                 class="flex-fill">
+
             <button type="submit"
                     class="btn btn-outline-dark w-100 py-2 fw-semibold">
               Delete
@@ -243,6 +310,7 @@
                     <strong class="d-block text-dark">
                       {{ t.person }}
                     </strong>
+
                     <small class="text-muted">
                       {{ t.email }}
                     </small>
@@ -311,6 +379,7 @@
                                                  action='call',
                                                  service_id=selected) }}"
                               class="d-inline">
+
                           <button type="submit"
                                   class="btn btn-sm btn-outline-primary">
                             Call
@@ -324,6 +393,7 @@
                                                action='serve',
                                                service_id=selected) }}"
                             class="d-inline">
+
                         <button type="submit"
                                 class="btn btn-sm btn-success">
                           Serve
@@ -336,6 +406,7 @@
                                                action='no-show',
                                                service_id=selected) }}"
                             class="d-inline">
+
                         <button type="submit"
                                 class="btn btn-sm btn-outline-danger">
                           No-show
@@ -346,6 +417,7 @@
                             action="{{ url_for('delete_ticket', ticket_id=t.id) }}"
                             data-confirm="Delete ticket #{{ t.id }}? This cannot be undone."
                             class="d-inline">
+
                         <button type="submit"
                                 class="btn btn-sm btn-outline-dark">
                           Delete

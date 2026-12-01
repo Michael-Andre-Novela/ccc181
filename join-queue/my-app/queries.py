@@ -3,7 +3,7 @@
 from sqlalchemy import text
 
 from models import db
-
+from models import Ticket
 
 WAITING_LIST = text("""
     SELECT t.id,
@@ -126,3 +126,32 @@ def lane_backlog():
     return db.session.execute(
         LANE_BACKLOG
     ).mappings().all()
+
+
+def call_next(service_id):
+    """Call the oldest waiting ticket without selecting a locked ticket."""
+
+    stmt = (
+        db.select(Ticket)
+        .filter_by(service_id=service_id, status="waiting")
+        .order_by(Ticket.created_at, Ticket.id)
+        .limit(1)
+        .with_for_update(skip_locked=True)
+    )
+
+    try:
+        ticket = db.session.scalars(stmt).first()
+
+        if ticket is None:
+            db.session.rollback()
+            return None
+
+        ticket.status = "called"
+        ticket.called_at = db.func.now()
+
+        db.session.commit()
+        return ticket
+
+    except Exception:
+        db.session.rollback()
+        raise
