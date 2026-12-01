@@ -9,9 +9,7 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets"
-        },
+        "url": "{{base_url}}/api/v1/tickets",
         "body": {
           "mode": "raw",
           "raw": "{\r\n  \"name\": \"John Doe\",\r\n  \"email\": \"john.doe@example.com\",\r\n  \"service_id\": 1,\r\n  \"flight_number\": \"PR-123\",\r\n  \"pnr\": \"ABC123\",\r\n  \"bag_count\": 2\r\n}\r\n",
@@ -79,9 +77,7 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets"
-        },
+        "url": "{{base_url}}/api/v1/tickets",
         "body": {
           "mode": "raw",
           "raw": "{\r\n  \"name\": \"\",\r\n  \"email\": \"invalid\",\r\n  \"service_id\": 999,\r\n  \"flight_number\": \"\",\r\n  \"pnr\": \"123\",\r\n  \"bag_count\": 0\r\n}\r\n",
@@ -136,9 +132,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets/{{ticket_id}}"
-        }
+        "url": "{{base_url}}/api/v1/tickets/{{ticket_id}}"
       },
       "event": [
         {
@@ -179,9 +173,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets/99999"
-        }
+        "url": "{{base_url}}/api/v1/tickets/99999"
       },
       "event": [
         {
@@ -209,9 +201,7 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets/{{ticket_id}}"
-        },
+        "url": "{{base_url}}/api/v1/tickets/{{ticket_id}}",
         "body": {
           "mode": "raw",
           "raw": "\r\n{\r\n  \"status\": \"called\"\r\n}\r\n",
@@ -259,9 +249,7 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets/{{ticket_id}}"
-        },
+        "url": "{{base_url}}/api/v1/tickets/{{ticket_id}}",
         "body": {
           "mode": "raw",
           "raw": "\r\n{\r\n  \"status\": \"left\"\r\n}\r\n",
@@ -301,9 +289,7 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets"
-        },
+        "url": "{{base_url}}/api/v1/tickets",
         "body": {
           "mode": "raw",
           "raw": "\r\n{\r\n  \"name\": \"Sofia Ramirez\",\r\n  \"email\": \"sofia.ramirez@example.com\",\r\n  \"service_id\": 3,\r\n  \"flight_number\": \"PR-305\",\r\n  \"pnr\": \"SFR123\",\r\n  \"bag_count\": 2\r\n}\r\n",
@@ -343,9 +329,7 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/services/3/call-next"
-        }
+        "url": "{{base_url}}/api/v1/services/3/call-next"
       },
       "event": [
         {
@@ -382,9 +366,7 @@
       "request": {
         "method": "POST",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/services/99999/call-next"
-        }
+        "url": "{{base_url}}/api/v1/services/99999/call-next"
       },
       "event": [
         {
@@ -413,9 +395,7 @@
       "request": {
         "method": "DELETE",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets/{{call_next_ticket_id}}"
-        }
+        "url": "{{base_url}}/api/v1/tickets/{{call_next_ticket_id}}"
       },
       "event": [
         {
@@ -442,9 +422,7 @@
       "request": {
         "method": "DELETE",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets/{{call_next_ticket_id}}"
-        }
+        "url": "{{base_url}}/api/v1/tickets/{{call_next_ticket_id}}"
       },
       "event": [
         {
@@ -473,9 +451,7 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/services/3"
-        },
+        "url": "{{base_url}}/api/v1/services/3",
         "body": {
           "mode": "raw",
           "raw": "\r\n{\r\n  \"active\": true\r\n}\r\n",
@@ -520,9 +496,7 @@
       "request": {
         "method": "PATCH",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/services/3"
-        },
+        "url": "{{base_url}}/api/v1/services/3",
         "body": {
           "mode": "raw",
           "raw": "\r\n{\r\n  \"active\": \"yes\"\r\n}\r\n",
@@ -563,9 +537,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/services"
-        }
+        "url": "{{base_url}}/api/v1/services"
       },
       "event": [
         {
@@ -603,9 +575,7 @@
       "request": {
         "method": "DELETE",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/services"
-        }
+        "url": "{{base_url}}/api/v1/services"
       },
       "event": [
         {
@@ -633,9 +603,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets?status=called&limit=5&offset=0"
-        }
+        "url": "{{base_url}}/api/v1/tickets?status=called&limit=5&offset=0"
       },
       "event": [
         {
@@ -701,9 +669,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": {
-          "raw": "{{base_url}}/api/v1/tickets?status=invalid"
-        }
+        "url": "{{base_url}}/api/v1/tickets?status=invalid"
       },
       "event": [
         {
