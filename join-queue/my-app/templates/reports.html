@@ -267,5 +267,53 @@
     </div>
   </div>
 
+
+  <!-- FR-15: Daily departures grouped by service lane -->
+  <div class="col-12">
+    <div class="card shadow-sm border-0 rounded-3">
+      <div class="card-header bg-white p-3">
+        <h2 class="h5 fw-bold mb-1">
+          <i class="bi bi-box-arrow-right me-2"></i>
+          Daily Queue Departures by Lane
+        </h2>
+        <p class="small text-muted mb-0">
+          Tickets whose final status is left, grouped by lane and the Philippine
+          date they joined. A separate departure timestamp is not currently recorded.
+        </p>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="ps-3 pt-2 text-muted small">
+              Historical left-status tickets, grouped by service and ticket creation day.
+            </caption>
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3" scope="col">Joined On</th>
+                <th scope="col">Service Lane</th>
+                <th class="text-end pe-3" scope="col">Left Queue</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in daily_left %}
+              <tr>
+                <td class="ps-3 fw-semibold">{{ row.day.strftime('%b %d, %Y') }}</td>
+                <td>{{ row.service }}</td>
+                <td class="text-end pe-3 fw-semibold">{{ row.left_count }}</td>
+              </tr>
+              {% else %}
+              <tr>
+                <td colspan="3" class="text-center text-muted py-4">
+                  No left-queue tickets recorded yet.
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>
 {% endblock %}
