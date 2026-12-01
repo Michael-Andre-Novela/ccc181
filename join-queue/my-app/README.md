@@ -318,11 +318,16 @@ Week 6 adds optimized database queries, concurrency handling, performance indexe
 
 The REST API is available under `/api/v1` and provides eight endpoints for managing services, tickets, and queue operations.
 
+- [Requirements](../../docs/requirements.md)
 - [REST API Documentation](../../docs/api.md)
+- [Week 6 Report](../../docs/week6/report.md)
+- [Week 6 Demo Plan](../../docs/week6/demo-plan.md)
 - [Postman API Test Collection](../../docs/week6/naiaexpresspass.postman_collection.json)
 
 ### API testing
 
 The Postman collection contains 17 requests covering successful operations and error scenarios across the eight API endpoints.
 
-The complete collection was tested with **45 passing tests and 0 errors**.
+The exported collection was verified with **17 requests, 45 passing assertions and 0 failures**. See [recorded test output](../../docs/week6/test-output.txt). These results predate the final bag-count consistency update, which should be retested locally.
+
+The application files are located in `join-queue/my-app/`; the Git repository root contains the shared Docker configuration and `docs/` folder.
