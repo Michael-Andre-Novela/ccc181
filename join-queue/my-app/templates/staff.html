@@ -1,3 +1,4 @@
+
 {% extends "base.html" %}
 {% block title %}Staff Counter Dashboard · NAIA ExpressPass{% endblock %}
 
@@ -8,6 +9,7 @@
   <div class="col-12">
     <div class="card shadow-sm border-0 bg-dark text-white rounded-3">
       <div class="card-body p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+
         <div>
           <span class="badge bg-success me-2">COUNTER 4 ACTIVE</span>
           <strong class="fs-5">NAIA T3 Baggage Dispatch Portal</strong>
@@ -17,32 +19,34 @@
         </div>
 
         <!-- Staff Controls -->
-<div class="d-flex gap-2">
-  <a href="{{ url_for('services_list') }}"
-     class="btn btn-outline-light btn-lg fw-semibold">
-    Manage Services
-  </a>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('services_list') }}"
+             class="btn btn-outline-light btn-lg fw-semibold">
+            Manage Services
+          </a>
 
-  <form method="post"
-        action="{{ url_for('call_next') }}"
-        class="d-inline">
+          <form method="post"
+                action="{{ url_for('call_next') }}"
+                class="d-inline">
 
-    {% if selected %}
-      <input type="hidden"
-             name="service_id"
-             value="{{ selected }}">
-    {% endif %}
+            {% if selected %}
+              <input type="hidden"
+                     name="service_id"
+                     value="{{ selected }}">
+            {% endif %}
 
-    <button type="submit"
-            class="btn btn-warning btn-lg fw-bold px-4"
-            aria-label="Call the next waiting passenger">
-      <i class="bi bi-megaphone-fill me-2"></i>
-      Call next
-    </button>
-  </form>
-</div>
+            <button type="submit"
+                    class="btn btn-warning btn-lg fw-bold px-4"
+                    aria-label="Call the next waiting passenger">
+              <i class="bi bi-megaphone-fill me-2"></i>
+              Call next
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
   </div>
-
 
   <!-- Service Filter -->
   <div class="col-12">
@@ -73,9 +77,8 @@
     </div>
   </div>
 
-
   <!-- Mobile View -->
-  <div class="d-md-none p-3">
+  <div class="col-12 d-md-none p-3">
     {% for t in queue %}
 
       <div class="card border mb-3 rounded-3 p-3
@@ -84,7 +87,7 @@
         <div class="d-flex justify-content-between align-items-start mb-2">
           <div>
             <span class="fs-4 fw-bold">#{{ t.id }}</span>
-            <span class="ms-2 fw-semibold">{{ t.user.name }}</span>
+            <span class="ms-2 fw-semibold">{{ t.person }}</span>
           </div>
 
           {% if t.status == 'waiting' %}
@@ -105,9 +108,14 @@
             <strong class="text-dark">{{ t.pnr }}</strong>
           </div>
 
+          <div class="col-6">
+            Bags:
+            <strong class="text-dark">{{ t.bag_count }}</strong>
+          </div>
+
           <div class="col-12">
             Lane:
-            <strong class="text-dark">{{ t.service.name }}</strong>
+            <strong class="text-dark">{{ t.service }}</strong>
           </div>
 
           <div class="col-12">
@@ -156,15 +164,17 @@
               No-show
             </button>
           </form>
+
           <form method="post"
-              action="{{ url_for('delete_ticket', ticket_id=t.id) }}"
-              data-confirm="Delete ticket #{{ t.id }}? This cannot be undone."
-              class="flex-fill">
-          <button type="submit"
-                  class="btn btn-outline-dark w-100 py-2 fw-semibold">
-            Delete
-          </button>
-</form>
+                action="{{ url_for('delete_ticket', ticket_id=t.id) }}"
+                data-confirm="Delete ticket #{{ t.id }}? This cannot be undone."
+                class="flex-fill">
+            <button type="submit"
+                    class="btn btn-outline-dark w-100 py-2 fw-semibold">
+              Delete
+            </button>
+          </form>
+
         </div>
       </div>
 
@@ -175,9 +185,8 @@
     {% endfor %}
   </div>
 
-
   <!-- Desktop Queue Table -->
-  <div class="col-12">
+  <div class="col-12 d-none d-md-block">
     <div class="card shadow-sm border-0 rounded-3">
       <div class="card-body p-0">
 
@@ -194,6 +203,7 @@
                 <th scope="col" class="ps-3">Number</th>
                 <th scope="col">Passenger Name</th>
                 <th scope="col">Flight / PNR</th>
+                <th scope="col" class="text-center">Bags</th>
                 <th scope="col">Service</th>
                 <th scope="col">Joined</th>
                 <th scope="col">Status</th>
@@ -206,19 +216,22 @@
 
                 <tr class="{% if t.status == 'called' %}table-primary{% endif %}">
 
+                  <!-- Ticket Number -->
                   <td class="ps-3 fw-bold fs-5">
                     #{{ t.id }}
                   </td>
 
+                  <!-- Passenger -->
                   <td>
                     <strong class="d-block text-dark">
-                      {{ t.user.name }}
+                      {{ t.person }}
                     </strong>
                     <small class="text-muted">
-                      {{ t.user.email }}
+                      {{ t.email }}
                     </small>
                   </td>
 
+                  <!-- Flight and PNR -->
                   <td>
                     <span class="badge bg-dark text-white me-1">
                       {{ t.flight_number }}
@@ -229,18 +242,28 @@
                     </span>
                   </td>
 
+                  <!-- Bag Count -->
+                  <td class="text-center">
+                    <span class="fw-semibold text-dark">
+                      {{ t.bag_count }}
+                    </span>
+                  </td>
+
+                  <!-- Service Lane -->
                   <td>
                     <small class="fw-semibold text-secondary">
-                      {{ t.service.name }}
+                      {{ t.service }}
                     </small>
                   </td>
 
+                  <!-- Joined Time -->
                   <td>
                     <small class="text-secondary">
                       {{ t.created_at|local }}
                     </small>
                   </td>
 
+                  <!-- Ticket Status -->
                   <td>
                     {% if t.status == 'waiting' %}
                       <span class="badge text-bg-warning">
@@ -253,6 +276,7 @@
                     {% endif %}
                   </td>
 
+                  <!-- Staff Actions -->
                   <td class="text-end pe-3">
                     <div class="d-inline-flex gap-1">
 
@@ -293,15 +317,17 @@
                           No-show
                         </button>
                       </form>
-                        <form method="post"
-                              action="{{ url_for('delete_ticket', ticket_id=t.id) }}"
-                              data-confirm="Delete ticket #{{ t.id }}? This cannot be undone."
-                              class="d-inline">
-                          <button type="submit"
-                                  class="btn btn-sm btn-outline-dark">
-                            Delete
-                          </button>
-                        </form>
+
+                      <form method="post"
+                            action="{{ url_for('delete_ticket', ticket_id=t.id) }}"
+                            data-confirm="Delete ticket #{{ t.id }}? This cannot be undone."
+                            class="d-inline">
+                        <button type="submit"
+                                class="btn btn-sm btn-outline-dark">
+                          Delete
+                        </button>
+                      </form>
+
                     </div>
                   </td>
 
@@ -310,7 +336,7 @@
               {% else %}
 
                 <tr>
-                  <td colspan="7"
+                  <td colspan="8"
                       class="text-center py-5 text-muted">
                     <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
                     No passengers are currently waiting in this queue.
