@@ -39,7 +39,7 @@ The Week 3 [usability test](week3/usability-test.md) showed that the basic passe
 | FR-12 | A ground staff member can create a service lane, update its name and average service time, and deactivate it for new queue entries. | Must | Yes | Built (Week 4) |
 | FR-13 | A ground staff member can permanently delete an incorrectly created ticket after confirming the action. | Must | Yes | Built (Week 4) |
 | FR-14 | A ground staff member can delete a service lane only when no tickets reference that lane. | Must | Yes | Built (Week 4) |
-| FR-15 | A ground staff member can view daily counts of passengers who left the queue before being served, grouped by lane. | Should | Yes | This week |
+| FR-15 | A ground staff member can view daily counts of passengers who left the queue before being served, grouped by lane. | Should | Yes | Built (Week 6) |
 | FR-16 ★ | A passenger can reserve a confirmed baggage drop-off slot only when the selected time window has available capacity. | Could | Yes | Later |
 | FR-17 ★ | A ground staff member can verify a passenger's eligibility for priority-lane service. | Could | Yes | Later |
 
@@ -74,7 +74,7 @@ The MVP focuses on the essential baggage drop-off queue workflow. Passengers mus
 
 PostgreSQL persistence is essential because ticket information and queue status must remain available after application restarts. Unique ticket IDs are also necessary to avoid confusion when multiple passengers join the queue.
 
-FR-15 is planned for Week 6 reporting. FR-16 and FR-17 are enhancements that can be developed later. NFR-03 and NFR-06 remain additional quality targets.
+FR-15 was implemented in Week 6 through SQL-based reporting. FR-16 and FR-17 remain planned enhancements. NFR-03 and NFR-06 remain additional quality targets.
 
 ### Out-of-scope features
 
