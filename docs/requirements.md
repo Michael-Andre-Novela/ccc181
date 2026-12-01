@@ -21,7 +21,7 @@ The Week 3 [usability test](week3/usability-test.md) showed that the basic passe
 
 **Stores data?** indicates whether information must remain available after restarting the application.
 
-**Status:** Built (Week 3), This week, Later, or Dropped. Features marked Built (Week 3) currently use in-memory lists rather than PostgreSQL.
+**Status:** Built (Week 3), Built (Week 4), Built (Week 6), Later, or Dropped. Week labels indicate when a feature was first implemented; features initially built with in-memory data have since been integrated with PostgreSQL.
 
 | ID | Requirement | Priority | Stores data? | Status |
 | --- | --- | --- | --- | --- |
@@ -45,13 +45,13 @@ The Week 3 [usability test](week3/usability-test.md) showed that the basic passe
 
 ### Existing implementation limitations
 
-The Week 3 version of NAIA ExpressPass uses Python lists to store services and tickets. This means queue data does not reliably survive application restarts.
+The earlier Week 3 version used in-memory Python lists. The current application persists users, services, and tickets in PostgreSQL.
 
 Although passengers can enter a preferred slot window, the application does not currently check slot capacity or guarantee a reservation.
 
-The Priority Lane can be selected without verifying eligibility. Additionally, the existing Leave Queue action records a ticket as `no-show` rather than `left`. FR-07 addresses this distinction in Week 4.
+The Priority Lane can be selected without verifying eligibility. The Leave Queue action now stores the separate `left` status under FR-07.
 
-Service management and permanent deletion, covered by FR-12 through FR-14, are planned Week 4 features rather than existing functionality.
+Service management and permanent deletion (FR-12 through FR-14) were implemented in Week 4.
 
 ## 1c. Non-functional requirements
 
@@ -74,7 +74,7 @@ The MVP focuses on the essential baggage drop-off queue workflow. Passengers mus
 
 PostgreSQL persistence is essential because ticket information and queue status must remain available after application restarts. Unique ticket IDs are also necessary to avoid confusion when multiple passengers join the queue.
 
-FR-15 was implemented in Week 6 through SQL-based reporting. FR-16 and FR-17 remain planned enhancements. NFR-03 and NFR-06 remain additional quality targets.
+FR-15 was implemented in Week 6 with a left-queue count grouped by service lane and Philippine ticket-creation date. Because `left_at` is not stored, the current date is the join date, not necessarily the date of departure. FR-16 and FR-17 remain planned enhancements. NFR-03 and NFR-06 remain additional quality targets.
 
 ### Out-of-scope features
 
