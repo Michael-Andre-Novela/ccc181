@@ -508,14 +508,14 @@ An invalid ticket creation request containing:
 }
 ```
 
-is rejected because baggage count must be between one and four.
+is rejected because baggage count must be between one and five.
 
 The API returns HTTP `422` with a field-specific JSON error:
 
 ```json
 {
   "errors": {
-    "bag_count": "Must be an integer from 1 to 4."
+    "bag_count": "Must be an integer from 1 to 5."
   },
   "status": 422,
   "title": "Invalid ticket."
