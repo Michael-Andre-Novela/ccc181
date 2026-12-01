@@ -241,3 +241,34 @@ The daily summary correctly groups tickets by Philippine
 date, the service performance report includes all three
 lanes, and the custom report correctly tracks active
 passenger backlogs.
+
+
+## 4f. FR-15: Daily Left-Queue Counts by Lane
+
+The `/staff/reports` page now includes a table of tickets with final
+status `left`, grouped by baggage-drop lane and Philippine local date.
+
+```sql
+SELECT
+    (t.created_at AT TIME ZONE 'Asia/Manila')::date AS day,
+    s.name AS service,
+    COUNT(*) AS left_count
+FROM tickets t
+JOIN services s ON s.id = t.service_id
+WHERE t.status = 'left'
+GROUP BY 1, s.id, s.name
+ORDER BY day DESC, s.name
+LIMIT 100;
+```
+
+**Date limitation:** Tickets do not currently record the timestamp when
+they changed to `left`. Therefore, the date denotes the day the passenger
+joined the queue, not necessarily the day the passenger left.
+
+For the Part 4 five-ticket verification dataset, the expected
+`left_count` was 1 for Standby / Walk-in on December 2, 2026,
+and 0 for the other lanes. This particular grouped query was added
+after the original Part 4 verification, so those counts are an
+expected result based on the recorded dataset, **not a separately
+observed test run**.
+
