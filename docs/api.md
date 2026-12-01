@@ -246,7 +246,7 @@ reuses the corresponding user record.
 | service_id | integer | Required, must refer to an active service |
 | flight_number | string | Required, maximum 12 characters |
 | pnr | string | Exactly 6 characters after trimming |
-| bag_count | integer | Between 1 and 4 |
+| bag_count | integer | Between 1 and 5 |
 
 ### Example Request
 
@@ -313,7 +313,7 @@ Response:
 ```json
 {
   "errors": {
-    "bag_count": "Must be an integer from 1 to 4.",
+    "bag_count": "Must be an integer from 1 to 5.",
     "email": "Enter a valid email address.",
     "flight_number": "Required, up to 12 characters.",
     "name": "Required, up to 80 characters.",
