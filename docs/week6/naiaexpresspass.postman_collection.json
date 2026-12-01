@@ -1,0 +1,750 @@
+{
+  "info": {
+    "name": "NAIA ExpressPass API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 - Create Ticket (Success)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"John Doe\",\r\n  \"email\": \"john.doe@example.com\",\r\n  \"service_id\": 1,\r\n  \"flight_number\": \"PR-123\",\r\n  \"pnr\": \"ABC123\",\r\n  \"bag_count\": 2\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"1. Status is 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"2. Returns a waiting ticket\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(\"waiting\");",
+              "    pm.expect(body.id).to.be.a(\"number\");",
+              "    pm.expect(body.service_id).to.eql(1);",
+              "});",
+              "",
+              "pm.test(\"3. Returns queue position\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.position).to.be.a(\"number\");",
+              "    pm.expect(body.in_line).to.be.a(\"number\");",
+              "    pm.expect(body.position).to.be.at.least(1);",
+              "    pm.expect(body.in_line).to.be.at.least(1);",
+              "});",
+              "",
+              "pm.test(\"4. Has a Location header\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.response.to.have.header(\"Location\");",
+              "",
+              "    pm.expect(",
+              "        pm.response.headers.get(\"Location\")",
+              "    ).to.eql(`/api/v1/tickets/${body.id}`);",
+              "});",
+              "",
+              "pm.test(\"5. Stores ticket ID for next requests\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.collectionVariables.set(\"ticket_id\", String(body.id));",
+              "",
+              "    pm.expect(",
+              "        String(pm.collectionVariables.get(\"ticket_id\"))",
+              "    ).to.eql(String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Create Ticket (Invalid Data)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"name\": \"\",\r\n  \"email\": \"invalid\",\r\n  \"service_id\": 999,\r\n  \"flight_number\": \"\",\r\n  \"pnr\": \"123\",\r\n  \"bag_count\": 0\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "",
+              "pm.test(\"Returns standard JSON error format\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(422);",
+              "    pm.expect(body.title).to.eql(\"Invalid ticket.\");",
+              "    pm.expect(body.errors).to.be.an(\"object\");",
+              "});",
+              "",
+              "pm.test(\"Reports every invalid field\", function () {",
+              "    const errors = pm.response.json().errors;",
+              "",
+              "    [",
+              "        \"name\",",
+              "        \"email\",",
+              "        \"service_id\",",
+              "        \"flight_number\",",
+              "        \"pnr\",",
+              "        \"bag_count\"",
+              "    ].forEach(function (field) {",
+              "        pm.expect(errors).to.have.property(field);",
+              "    });",
+              "});",
+              "    "
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Get Ticket (Success)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{ticket_id}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returns the correct ticket\", function () {",
+              "    const body = pm.response.json();",
+              "    const ticketId = Number(",
+              "        pm.collectionVariables.get(\"ticket_id\")",
+              "    );",
+              "",
+              "    pm.expect(body.id).to.eql(ticketId);",
+              "    pm.expect(body.status).to.eql(\"waiting\");",
+              "});",
+              "",
+              "pm.test(\"Includes queue information\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body).to.have.property(\"position\");",
+              "    pm.expect(body).to.have.property(\"in_line\");",
+              "    pm.expect(body).to.have.property(\"service\");",
+              "    pm.expect(body).to.have.property(\"created_at\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Get Ticket (Not Found)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/99999"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Returns standard JSON error\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(404);",
+              "    pm.expect(body.title).to.eql(\"Not Found\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Update Ticket (Success)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{ticket_id}}"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"status\": \"called\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Ticket status changes to called\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(\"called\");",
+              "    pm.expect(body.id).to.eql(",
+              "        Number(pm.collectionVariables.get(\"ticket_id\"))",
+              "    );",
+              "});",
+              "",
+              "pm.test(\"Call timestamp is recorded\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.called_at).to.be.a(\"string\");",
+              "    pm.expect(body.position).to.be.null;",
+              "    pm.expect(body.in_line).to.be.null;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Update Ticket (Invalid Transition)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{ticket_id}}"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"status\": \"left\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 409 Conflict\", function () {",
+              "    pm.response.to.have.status(409);",
+              "});",
+              "",
+              "pm.test(\"Returns standard JSON error\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(409);",
+              "    pm.expect(body.title).to.eql(",
+              "        \"Cannot go from called to left.\"",
+              "    );",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Create Ticket for Call Next",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"name\": \"Sofia Ramirez\",\r\n  \"email\": \"sofia.ramirez@example.com\",\r\n  \"service_id\": 3,\r\n  \"flight_number\": \"PR-305\",\r\n  \"pnr\": \"SFR123\",\r\n  \"bag_count\": 2\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Creates a waiting passenger in Standby Lane\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(\"waiting\");",
+              "    pm.expect(body.service_id).to.eql(3);",
+              "",
+              "    pm.collectionVariables.set(\"call_next_ticket_id\", String(body.id));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 — Call Next (Success)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/services/3/call-next"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Calls a passenger from Standby Lane\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(\"called\");",
+              "    pm.expect(body.service_id).to.eql(3);",
+              "});",
+              "",
+              "pm.test(\"Records call timestamp\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.called_at).to.be.a(\"string\");",
+              "    pm.expect(body.position).to.be.null;",
+              "    pm.expect(body.in_line).to.be.null;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 — Call Next (Invalid Service)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/services/99999/call-next"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Returns standard JSON error\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(404);",
+              "    pm.expect(body.title).to.eql(\"Not Found\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Delete Ticket (Success)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{call_next_ticket_id}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 204 No Content\", function () {",
+              "    pm.response.to.have.status(204);",
+              "});",
+              "",
+              "pm.test(\"Response body is empty\", function () {",
+              "    pm.expect(pm.response.text()).to.eql(\"\");",
+              "});",
+              "    "
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Delete Ticket (Not Found)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets/{{call_next_ticket_id}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 404 Not Found\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Returns standard JSON error\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(404);",
+              "    pm.expect(body.title).to.eql(\"Not Found\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Update Service (Success)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/services/3"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"active\": true\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Service is active\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.id).to.eql(3);",
+              "    pm.expect(body.active).to.eql(true);",
+              "    pm.expect(body.name).to.eql(\"Standby / Walk-in Bag Drop\");",
+              "});",
+              "",
+              "pm.test(\"Includes service details\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.avg_minutes).to.be.a(\"number\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Update Service (Invalid Data)",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/services/3"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "\r\n{\r\n  \"active\": \"yes\"\r\n}\r\n",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status is 422\", function () {",
+              "    pm.response.to.have.status(422);",
+              "});",
+              "",
+              "pm.test(\"Returns a field validation error\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(422);",
+              "    pm.expect(body.title).to.eql(\"Invalid service.\");",
+              "    pm.expect(body.errors.active).to.eql(",
+              "        \"Must be true or false.\"",
+              "    );",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - List Services (Success)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/services"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returns an array of active services\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body).to.be.an(\"array\");",
+              "    pm.expect(body.length).to.eql(3);",
+              "});",
+              "",
+              "pm.test(\"Services have the required fields\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    body.forEach(function (service) {",
+              "        pm.expect(service.id).to.be.a(\"number\");",
+              "        pm.expect(service.name).to.be.a(\"string\");",
+              "        pm.expect(service.avg_minutes).to.be.a(\"number\");",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - List Services (Wrong Method)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/services"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 405 Method Not Allowed\", function () {",
+              "    pm.response.to.have.status(405);",
+              "});",
+              "",
+              "pm.test(\"Returns a JSON error\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(405);",
+              "    pm.expect(body.title).to.eql(\"Method Not Allowed\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - List Tickets (Success)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets?status=called&limit=5&offset=0"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Returns pagination fields\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.items).to.be.an(\"array\");",
+              "    pm.expect(body.total).to.be.a(\"number\");",
+              "    pm.expect(body.limit).to.eql(5);",
+              "    pm.expect(body.offset).to.eql(0);",
+              "});",
+              "",
+              "pm.test(\"Returns only called tickets\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    body.items.forEach(function (ticket) {",
+              "        pm.expect(ticket.status).to.eql(\"called\");",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Tickets are ordered by creation time and ID\", function () {",
+              "    const items = pm.response.json().items;",
+              "",
+              "    for (let i = 1; i < items.length; i++) {",
+              "        const previous = items[i - 1];",
+              "        const current = items[i];",
+              "",
+              "        const previousKey = [",
+              "            previous.created_at,",
+              "            previous.id",
+              "        ];",
+              "",
+              "        const currentKey = [",
+              "            current.created_at,",
+              "            current.id",
+              "        ];",
+              "",
+              "        const correctOrder =",
+              "            previousKey[0] < currentKey[0] ||",
+              "            (",
+              "                previousKey[0] === currentKey[0] &&",
+              "                previousKey[1] < currentKey[1]",
+              "            );",
+              "",
+              "        pm.expect(correctOrder).to.eql(true);",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - List Tickets (Invalid Status)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/tickets?status=invalid"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status is 400 Bad Request\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Returns standard JSON error\", function () {",
+              "    const body = pm.response.json();",
+              "",
+              "    pm.expect(body.status).to.eql(400);",
+              "    pm.expect(body.title).to.eql(",
+              "        \"Unknown status 'invalid'.\"",
+              "    );",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "ticket_id",
+      "value": ""
+    },
+    {
+      "key": "service_id",
+      "value": ""
+    },
+    {
+      "key": "call_next_ticket_id",
+      "value": ""
+    }
+  ]
+}
