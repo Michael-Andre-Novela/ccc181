@@ -2,7 +2,7 @@
 
 import os
 
-from datetime import datetime
+from queries import waiting_list, queue_position
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from flask_migrate import Migrate
@@ -20,7 +20,8 @@ app.config["SQLALCHEMY_ECHO"] = os.environ.get("SQLALCHEMY_ECHO") == "1"
 
 db.init_app(app)
 migrate = Migrate(app, db)
-
+from api import api
+app.register_blueprint(api)
 
 
 @app.route("/")
@@ -45,14 +46,6 @@ def local_time(value):
     """Show a database time in Philippine time, e.g. Oct 26, 08:01 AM."""
     return value.astimezone(PH_TIME).strftime("%b %d, %I:%M %p") if value else ""
 
-def people_ahead(t):
-    """Count tickets still waiting for the same service that joined before t."""
-    stmt = (db.select(func.count())
-            .select_from(Ticket)
-            .where(Ticket.service_id == t.service_id,
-                   Ticket.status == "waiting",
-                   Ticket.created_at < t.created_at))
-    return db.session.scalar(stmt)
 
 @app.get("/join")
 def join_form():
@@ -166,17 +159,30 @@ def join():
     )
 
 
+
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return render_template("ticket.html", ticket=t, service=t.service,
-                           ahead=people_ahead(t))
+    position, in_line = queue_position(t.id)
+    return render_template(
+        "ticket.html",
+        ticket=t,
+        service=t.service,
+        position=position,
+        in_line=in_line
+    )
 
 
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return {"status": t.status, "ahead": people_ahead(t)}
+    position, in_line = queue_position(t.id)
+    return {
+        "status": t.status,
+        "position": position,
+        "in_line": in_line
+    }
+
 
 
 @app.post("/queue/<int:ticket_id>/leave")
@@ -265,48 +271,44 @@ def delete_ticket(ticket_id):
 @app.get("/staff")
 def staff_dashboard():
     service_id = request.args.get("service_id", type=int)
-    stmt = (db.select(Ticket)
-            .where(Ticket.status.in_(["waiting", "called"]))
-            .order_by(Ticket.created_at))
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-    queue = db.session.scalars(stmt).all()
-    return render_template("staff.html", queue=queue, services=all_services(),
-                           selected=service_id)
+    queue = waiting_list(service_id)
+
+    return render_template(
+        "staff.html",
+        queue=queue,
+        services=all_services(),
+        selected=service_id,
+    )
+
+@app.get("/staff/reports")
+def staff_reports():
+    from queries import daily_summary, services_today, lane_backlog, daily_left_by_lane
+
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        backlog=lane_backlog(),
+        daily_left=daily_left_by_lane()
+    )
 
 
 @app.post("/staff/call-next")
 def call_next():
+    from queries import call_next as call_next_ticket
+
     service_id = request.form.get("service_id", type=int)
+    ticket = call_next_ticket(service_id) if service_id else None
 
-    stmt = (
-        db.select(Ticket)
-        .filter_by(status="waiting")
-        .order_by(Ticket.created_at)
-        .limit(1)
-    )
-
-    if service_id:
-        stmt = stmt.where(Ticket.service_id == service_id)
-
-    t = db.session.scalar(stmt)
-
-    if t is None:
-        flash("No waiting passengers in this queue.", "info")
-        return redirect(
-            url_for("staff_dashboard", service_id=service_id)
-        )
-
-    t.status = "called"
-    t.called_at = func.now()
-
-    db.session.commit()
-
-    flash(f"Ticket #{t.id} has been called.", "success")
+    if ticket is None:
+        flash("No one is waiting for that service.", "info")
+    else:
+        flash(f"Ticket #{ticket.id} called.", "info")
 
     return redirect(
         url_for("staff_dashboard", service_id=service_id)
     )
+
 
 
 STAFF_ACTIONS = {

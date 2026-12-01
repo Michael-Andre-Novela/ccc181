@@ -1,3 +1,18 @@
-@"
+# Local environment and credentials
 .env
-"@ | Set-Content .gitignore
+.env.*
+!.env.example
+
+# Python virtual environments and bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local Postman workspace and temporary utilities
+.postman/
+postman/
+convert_postman.py
+join-queue/my-app/api_responses.txt
+join-queue/my-app/capture_api.py

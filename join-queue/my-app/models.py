@@ -6,8 +6,10 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     String,
     func,
+    text,
     true,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -69,7 +71,8 @@ class Ticket(db.Model):
     id: Mapped[int] = mapped_column(primary_key=True)
 
     user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="RESTRICT")
+    ForeignKey("users.id", ondelete="RESTRICT"),
+    index=True,
     )
     service_id: Mapped[int] = mapped_column(
         ForeignKey("services.id", ondelete="RESTRICT")
@@ -108,16 +111,26 @@ class Ticket(db.Model):
     service: Mapped["Service"] = relationship(back_populates="tickets")
 
     __table_args__ = (
-        CheckConstraint(
-            "char_length(pnr) = 6",
-            name="ck_tickets_pnr_length",
-        ),
-        CheckConstraint(
-            "bag_count BETWEEN 1 AND 5",
-            name="ck_tickets_bag_count",
-        ),
-        CheckConstraint(
-            "status IN ('waiting', 'called', 'served', 'no-show', 'left')",
-            name="ck_tickets_status",
-        ),
-    )
+    CheckConstraint(
+        "char_length(pnr) = 6",
+        name="ck_tickets_pnr_length",
+    ),
+    CheckConstraint(
+        "bag_count BETWEEN 1 AND 5",
+        name="ck_tickets_bag_count",
+    ),
+    CheckConstraint(
+        "status IN ('waiting', 'called', 'served', 'no-show', 'left')",
+        name="ck_tickets_status",
+    ),
+    Index(
+        "ix_tickets_waiting",
+        "service_id",
+        "created_at",
+        postgresql_where=text("status = 'waiting'"),
+    ),
+    Index(
+        "ix_tickets_created_at",
+        "created_at",
+    ),
+)
