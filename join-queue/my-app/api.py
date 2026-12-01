@@ -206,9 +206,9 @@ def validate_ticket(data):
     if (
         not isinstance(bag_count, int)
         or isinstance(bag_count, bool)
-        or not 1 <= bag_count <= 4
+        or not 1 <= bag_count <= 5
     ):
-        errors["bag_count"] = "Must be an integer from 1 to 4."
+        errors["bag_count"] = "Must be an integer from 1 to 5."
 
     return errors
 
