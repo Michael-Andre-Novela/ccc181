@@ -281,6 +281,17 @@ def staff_dashboard():
         selected=service_id,
     )
 
+@app.get("/staff/reports")
+def staff_reports():
+    from queries import daily_summary, services_today, lane_backlog
+
+    return render_template(
+        "reports.html",
+        days=daily_summary(),
+        services=services_today(),
+        backlog=lane_backlog()
+    )
+
 @app.post("/staff/call-next")
 def call_next():
     service_id = request.form.get("service_id", type=int)

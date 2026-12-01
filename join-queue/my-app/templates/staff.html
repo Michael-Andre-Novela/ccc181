@@ -19,10 +19,16 @@
         </div>
 
         <!-- Staff Controls -->
-        <div class="d-flex gap-2">
+        <div class="d-flex flex-wrap gap-2">
           <a href="{{ url_for('services_list') }}"
              class="btn btn-outline-light btn-lg fw-semibold">
             Manage Services
+          </a>
+
+          <a href="{{ url_for('staff_reports') }}"
+             class="btn btn-outline-light btn-lg fw-semibold">
+            <i class="bi bi-bar-chart-line me-2"></i>
+            Reports
           </a>
 
           <form method="post"
@@ -90,11 +96,22 @@
             <span class="ms-2 fw-semibold">{{ t.person }}</span>
           </div>
 
-          {% if t.status == 'waiting' %}
-            <span class="badge text-bg-warning">Waiting</span>
-          {% elif t.status == 'called' %}
-            <span class="badge text-bg-primary">Called</span>
-          {% endif %}
+          <div class="text-end">
+            {% if t.status == 'waiting' %}
+              <span class="badge text-bg-warning">Waiting</span>
+            {% elif t.status == 'called' %}
+              <span class="badge text-bg-primary">Called</span>
+            {% endif %}
+
+            {% if t.waiting_long %}
+              <div class="mt-1">
+                <span class="badge bg-danger">
+                  <i class="bi bi-clock-history me-1"></i>
+                  Waiting long
+                </span>
+              </div>
+            {% endif %}
+          </div>
         </div>
 
         <div class="row g-1 small text-muted mb-3">
@@ -272,6 +289,13 @@
                     {% elif t.status == 'called' %}
                       <span class="badge text-bg-primary">
                         Called
+                      </span>
+                    {% endif %}
+
+                    {% if t.waiting_long %}
+                      <span class="badge bg-danger mt-1">
+                        <i class="bi bi-clock-history me-1"></i>
+                        Waiting long
                       </span>
                     {% endif %}
                   </td>

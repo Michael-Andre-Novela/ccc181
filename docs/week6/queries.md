@@ -80,3 +80,164 @@ This avoids additional relationship lookups when rendering the queue. The measur
 - The dashboard displayed the retrieved information correctly.
 - The query uses bound parameters for optional service filtering.
 - Both implementations were evaluated against the current database without modifying its records.
+
+
+---
+
+# Part 4: Reports, Aggregates, CTEs, and Subqueries
+
+## 4a. Daily Summary
+
+The daily summary groups tickets by their Philippine calendar date.
+It uses GROUP BY and FILTER to count ticket outcomes, and a CTE
+to calculate the percentage served.
+
+```sql
+WITH daily AS (
+    SELECT
+        (created_at AT TIME ZONE 'Asia/Manila')::date AS day,
+        COUNT(*) AS joined,
+        COUNT(*) FILTER (WHERE status = 'served') AS served,
+        COUNT(*) FILTER (WHERE status = 'no-show') AS no_show,
+        COUNT(*) FILTER (WHERE status = 'left') AS left_queue
+    FROM tickets
+    GROUP BY 1
+)
+SELECT
+    day,
+    joined,
+    served,
+    no_show,
+    left_queue,
+    ROUND(100.0 * served / joined, 1) AS served_pct
+FROM daily
+ORDER BY day DESC
+LIMIT 7;
+```
+
+## 4b. Today's Service Performance
+
+This query uses LEFT JOIN to include all service lanes, even
+those without tickets. AVG calculates the average time between
+ticket creation and the passenger being called.
+
+```sql
+SELECT
+    s.name,
+    COUNT(t.id) AS tickets,
+    AVG(t.called_at - t.created_at) AS avg_wait
+FROM services s
+LEFT JOIN tickets t
+    ON t.service_id = s.id
+   AND (t.created_at AT TIME ZONE 'Asia/Manila')::date
+       = (now() AT TIME ZONE 'Asia/Manila')::date
+GROUP BY s.name
+ORDER BY tickets DESC, s.name;
+```
+
+## 4c. Waiting Long Subquery
+
+The staff dashboard uses a scalar subquery to compare each
+ticket's waiting time against the historical average time
+between joining and being called.
+
+The following expression is included in WAITING_LIST:
+
+```sql
+t.created_at < now() - (
+    SELECT AVG(called_at - created_at)
+    FROM tickets
+    WHERE called_at IS NOT NULL
+) AS waiting_long
+```
+
+A "Waiting long" badge appears when this expression returns
+TRUE. If no ticket has been called, the average is NULL and
+the badge is not displayed.
+
+## 4d. Custom Report: Live Lane Backlog
+
+Staff persona: Bea Bee, NAIA Terminal 3 ground operations.
+
+Bea needs to monitor the number of waiting and called
+passengers across baggage-drop lanes to identify where
+staff attention is needed.
+
+The report uses LEFT JOIN, GROUP BY, and FILTER to show
+the current backlog of every service lane.
+
+```sql
+SELECT
+    s.name AS service,
+    COUNT(t.id) FILTER (
+        WHERE t.status = 'waiting'
+    ) AS waiting,
+    COUNT(t.id) FILTER (
+        WHERE t.status = 'called'
+    ) AS called,
+    COUNT(t.id) AS active_total
+FROM services s
+LEFT JOIN tickets t
+    ON t.service_id = s.id
+   AND t.status IN ('waiting', 'called')
+GROUP BY s.id, s.name
+ORDER BY active_total DESC, s.name;
+```
+
+The Reports page is available at /staff/reports.
+
+## 4e. Manual Verification
+
+Verification date: December 2, 2026 (Asia/Manila).
+
+Test dataset:
+
+| Ticket | Passenger | Service | Status |
+|---|---|---|---|
+| #4 | Maria Santos | Priority | served |
+| #5 | Pedro Reyes | Priority | served |
+| #6 | Sofia Mendoza | Standby | left |
+| #7 | Adrian Cruz | Virtual Slot | waiting |
+| #8 | Camille Garcia | Virtual Slot | waiting |
+
+### Daily Summary Verification
+
+| Query | Expected (by hand) | Actual | Match? |
+|---|---|---|---|
+| Daily summary, Dec 2 | Joined 5, served 2, no-show 0, left 1, 40.0% | Joined 5, served 2, no-show 0, left 1, 40.0% | Yes |
+
+Manual calculation:
+
+Served percentage = (2 / 5) * 100 = 40.0%
+
+### Service Performance Verification
+
+| Service | Expected tickets | Actual tickets | Match? |
+|---|---|---|---|
+| Priority Lane | 2 | 2 | Yes |
+| Virtual Slot Drop-off | 2 | 2 | Yes |
+| Standby / Walk-in | 1 | 1 | Yes |
+
+The Priority Lane's average wait was 54 minutes and
+approximately 16 seconds, calculated from the two recorded
+call times. The other lanes returned NULL because no
+passengers created today had been called in those lanes.
+
+### Live Backlog Verification
+
+| Service | Expected waiting | Actual waiting | Expected called | Actual called | Match? |
+|---|---|---|---|---|---|
+| Priority Lane | 0 | 0 | 0 | 0 | Yes |
+| Virtual Slot Drop-off | 2 | 2 | 0 | 0 | Yes |
+| Standby / Walk-in | 0 | 0 | 0 | 0 | Yes |
+
+The live backlog excludes served, left, and no-show tickets.
+
+### Conclusion
+
+All report counts matched the manually calculated expectations.
+
+The daily summary correctly groups tickets by Philippine
+date, the service performance report includes all three
+lanes, and the custom report correctly tracks active
+passenger backlogs.
