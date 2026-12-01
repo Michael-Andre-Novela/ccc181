@@ -3,8 +3,6 @@
 import os
 
 from queries import waiting_list, queue_position
-from queries import waiting_list
-from datetime import datetime
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, redirect, render_template, request, url_for
 from flask_migrate import Migrate
@@ -284,13 +282,14 @@ def staff_dashboard():
 
 @app.get("/staff/reports")
 def staff_reports():
-    from queries import daily_summary, services_today, lane_backlog
+    from queries import daily_summary, services_today, lane_backlog, daily_left_by_lane
 
     return render_template(
         "reports.html",
         days=daily_summary(),
         services=services_today(),
-        backlog=lane_backlog()
+        backlog=lane_backlog(),
+        daily_left=daily_left_by_lane()
     )
 
 
