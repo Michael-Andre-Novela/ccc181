@@ -1,0 +1,32 @@
+NAIA ExpressPass — Week 6 API Test Results
+==========================================
+
+Source: Newman CLI terminal output supplied during Week 6 testing.
+Executed collection: docs/week6/naiaexpresspass.postman_collection.json
+Base URL: http://127.0.0.1:5000
+Date recorded: December 2, 2026 (Asia/Manila)
+
+                         executed   failed
+iterations                      1        0
+requests                       17        0
+test-scripts                   17        0
+prerequest-scripts              0        0
+assertions                     45        0
+
+Total run duration: 1528 ms
+Total data received: approximately 3.78 kB
+Average response time: 9 ms
+Minimum response time: 3 ms
+Maximum response time: 41 ms
+Response time standard deviation: 8 ms
+
+Result: PASS — 17 requests and 45 assertions, zero failures.
+
+This is a transcription of the observed final Newman summary,
+not a newly executed test or a full raw terminal log.
+See screenshots/newman-runner.png for a screenshot of the run.
+
+Note: The API's allowed bag count was subsequently aligned to
+FR-02 (1–5). The earlier 45-assertion run was performed before
+that minor contract correction; rerun the tests locally before
+final merge to revalidate the latest code.
