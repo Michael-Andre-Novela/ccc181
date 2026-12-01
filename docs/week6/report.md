@@ -610,7 +610,7 @@ The screenshot is from an actual Newman execution of the exported collection JSO
 
 The original Postman Collection Runner screenshot was not preserved, but the results were confirmed during testing.
 
-The successful verification summary is also recorded in [test-output.txt](test-output.txt).
+A fresh Newman run against the updated API again passed **17 requests and 45 assertions with zero failures** (1,598 ms total; 12 ms average response time). The new results are recorded in [test-output.txt](test-output.txt). The existing screenshot is from the earlier successful run.
 
 The exported collection is available here:
 
