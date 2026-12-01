@@ -2,6 +2,7 @@
 
 import os
 
+from queries import waiting_list, queue_position
 from queries import waiting_list
 from datetime import datetime
 from dotenv import load_dotenv
@@ -46,14 +47,6 @@ def local_time(value):
     """Show a database time in Philippine time, e.g. Oct 26, 08:01 AM."""
     return value.astimezone(PH_TIME).strftime("%b %d, %I:%M %p") if value else ""
 
-def people_ahead(t):
-    """Count tickets still waiting for the same service that joined before t."""
-    stmt = (db.select(func.count())
-            .select_from(Ticket)
-            .where(Ticket.service_id == t.service_id,
-                   Ticket.status == "waiting",
-                   Ticket.created_at < t.created_at))
-    return db.session.scalar(stmt)
 
 @app.get("/join")
 def join_form():
@@ -167,17 +160,30 @@ def join():
     )
 
 
+
 @app.get("/queue/<int:ticket_id>")
 def ticket(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return render_template("ticket.html", ticket=t, service=t.service,
-                           ahead=people_ahead(t))
+    position, in_line = queue_position(t.id)
+    return render_template(
+        "ticket.html",
+        ticket=t,
+        service=t.service,
+        position=position,
+        in_line=in_line
+    )
 
 
 @app.get("/queue/<int:ticket_id>/status.json")
 def ticket_status(ticket_id):
     t = db.get_or_404(Ticket, ticket_id)
-    return {"status": t.status, "ahead": people_ahead(t)}
+    position, in_line = queue_position(t.id)
+    return {
+        "status": t.status,
+        "position": position,
+        "in_line": in_line
+    }
+
 
 
 @app.post("/queue/<int:ticket_id>/leave")

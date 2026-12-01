@@ -46,17 +46,22 @@
             Service: {{ ticket.service.name }}
           </div>
 
-          <!-- Queue Position -->
-          <div class="alert alert-info border-0 rounded-3 my-3">
-            <div id="position-heading" class="h5 mb-0 fw-bold">
-              {% if ahead == 0 %}
+
+        <!-- Queue Position -->
+        <div class="alert alert-info border-0 rounded-3 my-3">
+          <div id="position-heading" class="h5 mb-0 fw-bold">
+            {% if ticket.status == 'waiting' %}
+              {% if position == 1 %}
                 You're next!
               {% else %}
-                {{ ahead }} {% if ahead == 1 %}person{% else %}people{% endif %} ahead of you
+                You are number {{ position }} of {{ in_line }} in line
               {% endif %}
-            </div>
+            {% else %}
+              Your ticket status is {{ ticket.status }}.
+            {% endif %}
           </div>
         </div>
+
 
         <!-- Designated Point -->
         <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center mb-3">
@@ -119,7 +124,7 @@
       <button type="submit" class="btn btn-outline-danger w-100 py-2 rounded-3">
         Leave the queue
       </button>
-    </form> 
+    </form>
 
   </div>
 </div>
@@ -159,14 +164,21 @@
         }
       }
 
+
       if (positionHeading) {
-        if (data.ahead === 0) {
-          positionHeading.textContent = "You're next!";
+        if (data.status === "waiting") {
+          if (data.position === 1) {
+            positionHeading.textContent = "You're next!";
+          } else {
+            positionHeading.textContent =
+              `You are number ${data.position} of ${data.in_line} in line`;
+          }
         } else {
           positionHeading.textContent =
-            `${data.ahead} ${data.ahead === 1 ? 'person' : 'people'} ahead of you`;
+            `Your ticket status is ${data.status}.`;
         }
       }
+
 
     } catch (err) {
       console.warn("Could not refresh status", err);
