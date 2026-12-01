@@ -216,7 +216,7 @@ The screenshot shows these badges in the staff dashboard.
 
 ### 3.6 Persona Report — Live Lane Backlog
 
-**Requirement:** FR-15
+**Requirement:** FR-08 (operational backlog); complementary to FR-15
 **Persona:** Bea Bee, Ground Staff
 **Location:** `/staff/reports`
 
@@ -253,6 +253,34 @@ The newer screenshot shows:
 ![Live Lane Backlog report for ground operations](screenshots/lane-backlog.png)
 
 The SQL statements and original verification results are documented in [queries.md](queries.md).
+
+### 3.7 FR-15 — Daily Left-Queue Counts by Lane
+
+**Requirement:** FR-15  
+**Location:** `/staff/reports`
+
+The additional report groups tickets whose final status is `left` by baggage-drop lane and Philippine calendar date.
+
+```sql
+SELECT
+    (t.created_at AT TIME ZONE 'Asia/Manila')::date AS day,
+    s.name AS service,
+    COUNT(*) AS left_count
+FROM tickets t
+JOIN services s ON s.id = t.service_id
+WHERE t.status = 'left'
+GROUP BY 1, s.id, s.name
+ORDER BY day DESC, s.name
+LIMIT 100;
+```
+
+This directly reports lane-grouped departures instead of confusing them with the live backlog of waiting and called tickets.
+
+**Limitation:** There is no `left_at` column in the current schema, so the date indicates **when each ticket joined**, not necessarily when it left. A separate departure timestamp should be added for accurate departure-day reporting.
+
+The earlier five-ticket dataset contained one Standby ticket with status `left`, so that dataset would produce a count of one for Standby on December 2. This newly added query has **not been separately tested against that historical dataset**.
+
+The captured Reports screenshots predate this additional table. No screenshot of the new table is available yet.
 
 ## 4. Correctness
 
@@ -581,6 +609,8 @@ The final Newman run confirmed:
 The screenshot is from an actual Newman execution of the exported collection JSON.
 
 The original Postman Collection Runner screenshot was not preserved, but the results were confirmed during testing.
+
+The successful verification summary is also recorded in [test-output.txt](test-output.txt).
 
 The exported collection is available here:
 
